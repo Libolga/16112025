@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Визуализатор Связного Списка</title>
+    <style>
+        body {
+            font-family: sans-serif;
+        }
+
+        .list-container {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            flex-wrap: wrap; /* Allow wrapping to next line */
+            margin-bottom: 20px;
+        }
+
+        .list-item {
+            border: 1px solid #ccc;
+            padding: 5px 10px;
+            margin-right: 10px; /* Increased spacing */
+            margin-bottom: 5px;  /* Spacing between rows if wrapping */
+        }
+
+        .node {
+            display: flex;
+            align-items: center;
+        }
+
+        .arrow {
+            margin: 0 5px; /* Arrow spacing */
+        }
+
+        input[type="text"] {
+            padding: 5px;
+            margin-right: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 8px 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #3e8e41;
+        }
+
+        #message {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Интерактивный Связный Список</h1>
+
+    <div>
+        <label for="newValue">Новое значение:</label>
+        <input type="text" id="newValue">
+        <button onclick="addNode()">Добавить</button>
+    </div>
+
+    <div>
+        <label for="deleteValue">Удалить значение:</label>
+        <input type="text" id="deleteValue">
+        <button onclick="deleteNode()">Удалить</button>
+    </div>
+
+    <div>
+        <label for="searchValue">Поиск значения:</label>
+        <input type="text" id="searchValue">
+        <button onclick="searchNode()">Поиск</button>
+    </div>
+
+    <div id="list-container" class="list-container">
+        <!--  Список будет отображаться здесь  -->
+    </div>
+
+    <div id="message"></div>
+
+    <script>
+        class Node {
+            constructor(data) {
+                this.data = data;
+                this.next = null;
+            }
+        }
+
+        class LinkedList {
+            constructor() {
+                this.head = null;
+                this.size = 0; // Keep track of list size
+            }
+
+            add(data) {
+                const newNode = new Node(data);
+                if (!this.head) {
+                    this.head = newNode;
+                } else {
+                    let current = this.head;
+                    while (current.next) {
+                        current = current.next;
+                    }
+                    current.next = newNode;
+                }
+                this.size++; // Increment size
+            }
+
+            delete(data) {
+                if (!this.head) {
+                    return false; // List is empty
+                }
+
+                if (this.head.data === data) {
+                    this.head = this.head.next;
+                    this.size--; // Decrement size
+                    return true; // Deletion successful
+                }
+
+                let current = this.head;
+                let previous = null;
+
+                while (current && current.data !== data) {
+                    previous = current;
+                    current = current.next;
+                }
+
+                if (!current) {
+                    return false; // Value not found
+                }
+
+                previous.next = current.next;
+                this.size--; // Decrement size
+                return true; // Deletion successful
+            }
+
+            search(data) {
+                let current = this.head;
+                let index = 0;
+
+                while (current) {
+                    if (current.data === data) {
+                        return index; // Return index of found node
+                    }
+                    current = current.next;
+                    index++;
+                }
+                return -1; // Value not found
+            }
+
+            toArray() {
+                const result = [];
+                let current = this.head;
+                while (current) {
+                    result.push(current.data);
+                    current = current.next;
+                }
+                return result;
+            }
+        }
+
+        const linkedList = new LinkedList();
+        const listContainer = document.getElementById('list-container');
+        const messageDiv = document.getElementById('message');
+
+        function updateDisplay() {
+            listContainer.innerHTML = '';
+
+            let current = linkedList.head;
+            while (current) {
+                const nodeDiv = document.createElement('div');
+                nodeDiv.classList.add('node');  // Use a node div to group the data and the arrow
+
+                const listItem = document.createElement('div');
+                listItem.classList.add('list-item');
+                listItem.textContent = current.data;
+                nodeDiv.appendChild(listItem);  // Add to the node div
+
+                if (current.next) {
+                  const arrowDiv = document.createElement("div");
+                  arrowDiv.classList.add("arrow");
+                  arrowDiv.textContent = "→";  // Or use an image
+                  nodeDiv.appendChild(arrowDiv); // Add arrow TO THE NODE DIV
+                }
+               listContainer.appendChild(nodeDiv); //Append the whole node (data & arrow)
+                current = current.next;
+            }
+        }
+
+        function addNode() {
+            const newValue = document.getElementById('newValue').value;
+            if (newValue) {
+                linkedList.add(newValue);
+                updateDisplay();
+                document.getElementById('newValue').value = '';
+                messageDiv.textContent = ''; // Clear message
+            } else {
+                messageDiv.textContent = 'Пожалуйста, введите значение для добавления.';
+            }
+        }
+
+        function deleteNode() {
+            const deleteValue = document.getElementById('deleteValue').value;
+            if (deleteValue) {
+                const deleted = linkedList.delete(deleteValue);
+                if (deleted) {
+                    updateDisplay();
+                    document.getElementById('deleteValue').value = '';
+                    messageDiv.textContent = '';
+                } else {
+                    messageDiv.textContent = 'Значение не найдено в списке.';
+                }
+            } else {
+                messageDiv.textContent = 'Пожалуйста, введите значение для удаления.';
+            }
+        }
+
+        function searchNode() {
+            const searchValue = document.getElementById('searchValue').value;
+            if (searchValue) {
+                const index = linkedList.search(searchValue);
+                if (index !== -1) {
+                    messageDiv.textContent = `Значение "${searchValue}" найдено по индексу ${index}.`;
+                } else {
+                    messageDiv.textContent = `Значение "${searchValue}" не найдено в списке.`;
+                }
+            } else {
+                messageDiv.textContent = 'Пожалуйста, введите значение для поиска.';
+            }
+        }
+
+        updateDisplay();  // Initial display
+    </script>
+</body>
+</html>
